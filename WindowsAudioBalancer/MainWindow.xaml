@@ -1,0 +1,254 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Window x:Class="WindowsAudioBalancer.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="موازن الصوت"
+        Height="760" Width="900"
+        MinHeight="620" MinWidth="700"
+        WindowStartupLocation="CenterScreen"
+        Background="Transparent"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        FontFamily="{StaticResource AppFont}"
+        Foreground="{StaticResource TextPrimaryBrush}"
+        FlowDirection="RightToLeft"
+        PreviewKeyDown="Window_PreviewKeyDown"
+        MouseLeftButtonDown="MainWindow_MouseLeftButtonDown">
+    <Border Background="{StaticResource BackgroundBrush}" CornerRadius="20" Padding="20">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- Header -->
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock x:Name="AppTitleText" Text="موازن الصوت" FontSize="21" FontWeight="Bold"/>
+                    <TextBlock x:Name="HeaderStatusText" Text="توازن Apps و Discord" Margin="12,4,12,0"
+                               VerticalAlignment="Center" Foreground="{StaticResource TextSecondaryBrush}"/>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" FlowDirection="LeftToRight">
+                    <Button x:Name="CheckUpdateButton" Style="{StaticResource SecondaryButton}"
+                            Content="تحديث" Padding="10,4" Margin="0,0,6,0"
+                            ToolTip="التحقق من التحديثات من GitHub / Check for updates"
+                            Click="CheckUpdateButton_Click"/>
+                    <Button x:Name="LanguageButton" Style="{StaticResource IconButton}"
+                            Content="EN" ToolTip="تبديل اللغة / Switch language"
+                            Margin="0,0,4,0" Click="LanguageButton_Click"/>
+                    <Button x:Name="ThemeButton" Style="{StaticResource IconButton}"
+                            Margin="0,0,4,0" Click="ThemeButton_Click">
+                        <TextBlock x:Name="ThemeButtonIcon" Text="☀"/>
+                    </Button>
+                    <Button Style="{StaticResource IconButton}" Content="─"
+                            Margin="0,0,4,0" Click="MinimizeButton_Click"/>
+                    <Button Style="{StaticResource IconButton}" Content="×"
+                            Click="CloseButton_Click"/>
+                </StackPanel>
+            </Grid>
+
+            <!-- Body -->
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                <StackPanel Margin="0,18,0,0">
+                    <!-- Main balance card -->
+                    <Border Style="{StaticResource CardGlassStyle}" Padding="22">
+                        <StackPanel>
+                            <DockPanel>
+                                <Button x:Name="ResetBalanceButton" DockPanel.Dock="Left"
+                                        Style="{StaticResource GhostButton}"
+                                        Content="إعادة التوازن" Click="ResetBalanceButton_Click"/>
+                                <StackPanel>
+                                    <TextBlock x:Name="BalanceHeadingText" Text="نقطة التوازن" FontSize="18" FontWeight="Bold"/>
+                                    <TextBlock x:Name="BalanceSubtitleText" Text="تتحكم في Apps و Discord كمجموعتين فقط"
+                                               Foreground="{StaticResource TextSecondaryBrush}"/>
+                                </StackPanel>
+                            </DockPanel>
+
+                            <Grid Margin="0,22">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="100"/>
+                                    <ColumnDefinition/>
+                                    <ColumnDefinition Width="100"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Text="Apps" Foreground="{StaticResource AccentBrush}"/>
+                                    <TextBlock x:Name="BalanceAppsText" Text="100%" FontSize="24"/>
+                                </StackPanel>
+                                <Slider x:Name="BalanceSlider" Grid.Column="1"
+                                        Minimum="-100" Maximum="100"
+                                        ValueChanged="BalanceSlider_ValueChanged"
+                                        Style="{StaticResource BalanceSlider}"
+                                        VerticalAlignment="Center"/>
+                                <StackPanel Grid.Column="2" HorizontalAlignment="Right">
+                                    <TextBlock Text="Discord" Foreground="{StaticResource AccentDiscordBrush}"/>
+                                    <TextBlock x:Name="BalanceDiscordText" Text="100%" FontSize="24"/>
+                                </StackPanel>
+                            </Grid>
+
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" FlowDirection="LeftToRight">
+                                <Button x:Name="ModeBalancedButton" Tag="0" Content="متوازن"
+                                        Style="{StaticResource SecondaryButton}" Click="QuickModeButton_Click" Margin="4"/>
+                                <Button x:Name="ModeCallButton" Tag="65" Content="مكالمة"
+                                        Style="{StaticResource SecondaryButton}" Click="QuickModeButton_Click" Margin="4"/>
+                                <Button x:Name="ModeGamingButton" Tag="-65" Content="لعب ومشاهدة"
+                                        Style="{StaticResource SecondaryButton}" Click="QuickModeButton_Click" Margin="4"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Group level cards -->
+                    <WrapPanel HorizontalAlignment="Center" ItemWidth="400" Margin="0,14">
+                        <Border Style="{StaticResource CardStyle}" Margin="6">
+                            <StackPanel>
+                                <TextBlock Text="Apps" FontSize="17" FontWeight="Bold" Foreground="{StaticResource AccentBrush}"/>
+                                <TextBlock x:Name="GlobalVolumeText" Text="100%" FontSize="26" Margin="0,4,0,0"/>
+                                <ProgressBar x:Name="GlobalVolumeBar" Style="{StaticResource VolumeBar}" Maximum="100" Margin="0,10"/>
+                                <StackPanel Orientation="Horizontal">
+                                    <Button Tag="-1" Content="−" Style="{StaticResource IconButton}" Click="BalanceNudge_Click"/>
+                                    <TextBlock x:Name="AppsAdjustLabel" Text="تعديل التوازن" Margin="10,0" VerticalAlignment="Center"/>
+                                    <Button Tag="1" Content="+" Style="{StaticResource IconButton}" Click="BalanceNudge_Click"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource CardStyle}" Margin="6">
+                            <StackPanel>
+                                <TextBlock Text="Discord" FontSize="17" FontWeight="Bold" Foreground="{StaticResource AccentDiscordBrush}"/>
+                                <TextBlock x:Name="DiscordStatusText" Text="جارٍ التحقق" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                <TextBlock x:Name="DiscordVolumeText" Text="—" FontSize="26"/>
+                                <ProgressBar x:Name="DiscordVolumeBar" Style="{StaticResource VolumeBar}" Maximum="100" Margin="0,10"/>
+                                <StackPanel Orientation="Horizontal">
+                                    <Button Tag="-1" Content="−" Style="{StaticResource IconButton}" Click="DiscordNudge_Click"/>
+                                    <TextBlock x:Name="DiscordAdjustLabel" Text="تعديل التوازن" Margin="10,0" VerticalAlignment="Center"/>
+                                    <Button Tag="1" Content="+" Style="{StaticResource IconButton}" Click="DiscordNudge_Click"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                    </WrapPanel>
+
+                    <!-- Island preview -->
+                    <Border Style="{StaticResource CardStyle}" Margin="0,0,0,12">
+                        <StackPanel>
+                            <TextBlock x:Name="IslandPreviewHeadingText" Text="معاينة الجزيرة" FontWeight="Bold"/>
+                            <Grid Margin="0,12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="80"/>
+                                    <ColumnDefinition/>
+                                    <ColumnDefinition Width="80"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock x:Name="IslandAppsPreviewText" Text="Apps" Foreground="{StaticResource AccentBrush}" VerticalAlignment="Center"/>
+                                <ProgressBar x:Name="IslandAppsPreviewBar" Grid.Column="1" Style="{StaticResource VolumeBar}" Maximum="100" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="IslandDiscordPreviewText" Grid.Column="2" Text="Discord" Foreground="{StaticResource AccentDiscordBrush}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                            </Grid>
+                            <StackPanel Orientation="Horizontal">
+                                <Button x:Name="PreviewOverlayButton" Content="عرض الجزيرة"
+                                        Style="{StaticResource GhostButton}" Click="PreviewOverlayButton_Click"/>
+                                <Button x:Name="ResetOverlayPosButton" Content="توسيط الجزيرة"
+                                        Style="{StaticResource GhostButton}" Margin="8,0,0,0"
+                                        Click="ResetOverlayPositionButton_Click"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Shortcuts -->
+                    <Expander x:Name="ShortcutsExpander" Header="الاختصارات" IsExpanded="True">
+                        <Grid Margin="12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition/>
+                                <ColumnDefinition Width="160"/>
+                                <ColumnDefinition Width="20"/>
+                                <ColumnDefinition/>
+                                <ColumnDefinition Width="160"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock x:Name="AppsShortcutLabel" Text="اختصار Apps" VerticalAlignment="Center"/>
+                            <Button x:Name="GlobalHotkeyButton" Grid.Column="1" Style="{StaticResource HotkeyButton}" Click="GlobalHotkeyButton_Click"/>
+                            <TextBlock x:Name="DiscordShortcutLabel" Grid.Column="3" Text="اختصار Discord" VerticalAlignment="Center"/>
+                            <Button x:Name="DiscordHotkeyButton" Grid.Column="4" Style="{StaticResource HotkeyButton}" Click="DiscordHotkeyButton_Click"/>
+                        </Grid>
+                    </Expander>
+
+                    <!-- Appearance & island -->
+                    <Expander x:Name="AppearanceExpander" Header="المظهر والجزيرة">
+                        <StackPanel Margin="12">
+                            <TextBlock x:Name="OverlayPositionLabel" Text="موضع الجزيرة" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                            <StackPanel Orientation="Horizontal" FlowDirection="LeftToRight" Margin="0,0,0,10">
+                                <Button x:Name="PosTopButton" Content="أعلى" Tag="Top"
+                                        Style="{StaticResource SecondaryButton}" Margin="0,0,6,0" Click="OverlayPosition_Click"/>
+                                <Button x:Name="PosLeftButton" Content="يسار" Tag="Left"
+                                        Style="{StaticResource SecondaryButton}" Margin="0,0,6,0" Click="OverlayPosition_Click"/>
+                                <Button x:Name="PosRightButton" Content="يمين" Tag="Right"
+                                        Style="{StaticResource SecondaryButton}" Click="OverlayPosition_Click"/>
+                            </StackPanel>
+
+                            <TextBlock x:Name="AppsColorLabel" Text="لون Apps"/>
+                            <TextBox x:Name="IslandAppsColorBox" Style="{StaticResource ModernTextBox}"
+                                     TextChanged="IslandAppearance_Changed" FlowDirection="LeftToRight"/>
+
+                            <TextBlock x:Name="DiscordColorLabel" Text="لون Discord" Margin="0,8,0,0"/>
+                            <TextBox x:Name="IslandDiscordColorBox" Style="{StaticResource ModernTextBox}"
+                                     TextChanged="IslandAppearance_Changed" FlowDirection="LeftToRight"/>
+
+                            <TextBlock x:Name="ColorValidationText" Foreground="#FFFF6B6B" FontSize="12" Margin="0,4,0,0"/>
+
+                            <TextBlock x:Name="OverlayScreenLabel" Text="شاشة عرض الجزيرة" Margin="0,8,0,0"/>
+                            <ComboBox x:Name="OverlayScreenCombo" Style="{StaticResource ModernComboBox}"
+                                      SelectionChanged="OverlayScreenCombo_SelectionChanged"/>
+
+                            <CheckBox x:Name="ShowOverlayCheck" Content="إظهار الجزيرة عند التحكم"
+                                      Style="{StaticResource ModernCheckBox}" Margin="0,10,0,0"
+                                      Checked="OverlaySetting_Changed" Unchecked="OverlaySetting_Changed"/>
+                            <CheckBox x:Name="HideOverlayFromCaptureCheck" Content="إخفاء الجزيرة عن البث والتصوير (OBS)"
+                                      Style="{StaticResource ModernCheckBox}" Margin="0,6,0,0"
+                                      Checked="OverlaySetting_Changed" Unchecked="OverlaySetting_Changed"/>
+                        </StackPanel>
+                    </Expander>
+
+                    <!-- Discord & system -->
+                    <Expander x:Name="SystemExpander" Header="Discord والنظام">
+                        <StackPanel Margin="12">
+                            <TextBlock x:Name="DiscordProcessLabel" Text="اسم عملية Discord"/>
+                            <TextBox x:Name="DiscordProcessNameBox" Style="{StaticResource ModernTextBox}"
+                                     TextChanged="DiscordProcessNameBox_TextChanged" FlowDirection="LeftToRight"/>
+
+                            <TextBlock x:Name="StepSizeLabel" Text="حجم الخطوة" Margin="0,8,0,0"/>
+                            <ComboBox x:Name="StepSizeCombo" Style="{StaticResource ModernComboBox}"
+                                      SelectionChanged="StepSizeCombo_SelectionChanged">
+                                <ComboBoxItem Content="2%"/>
+                                <ComboBoxItem Content="5%"/>
+                                <ComboBoxItem Content="10%"/>
+                                <ComboBoxItem Content="20%"/>
+                            </ComboBox>
+
+                            <CheckBox x:Name="StartMinimizedCheck" Content="بدء مصغر"
+                                      Style="{StaticResource ModernCheckBox}" Margin="0,10,0,0"
+                                      Checked="SettingCheck_Changed" Unchecked="SettingCheck_Changed"/>
+                            <CheckBox x:Name="RunAtStartupCheck" Content="تشغيل مع Windows"
+                                      Style="{StaticResource ModernCheckBox}" Margin="0,6,0,0"
+                                      Checked="SettingCheck_Changed" Unchecked="SettingCheck_Changed"/>
+                        </StackPanel>
+                    </Expander>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- Footer -->
+            <Grid Grid.Row="2" Margin="0,12,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <Button x:Name="ResetAllButton" Grid.Column="0" Content="إعادة ضبط الإعدادات"
+                        Style="{StaticResource GhostButton}"
+                        Click="ResetAllButton_Click"/>
+                <TextBlock x:Name="SavedHintText" Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center"
+                           Foreground="{StaticResource TextSecondaryBrush}"/>
+                <TextBlock x:Name="VersionText" Grid.Column="2" VerticalAlignment="Center"
+                           Foreground="{StaticResource TextMutedBrush}" FontSize="12"/>
+            </Grid>
+        </Grid>
+    </Border>
+</Window>

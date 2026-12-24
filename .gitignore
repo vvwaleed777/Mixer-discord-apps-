@@ -1,0 +1,17 @@
+## .NET / Visual Studio
+bin/
+obj/
+publish/
+.vs/
+*.user
+*.suo
+*.cache
+*.pdb
+*.log
+*.tmp
+
+## Archives & local artifacts
+*.zip
+*.rar
+*.7z
+.kilo/
