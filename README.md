@@ -2,125 +2,95 @@
 
 # Windows Audio Balancer (موازن الصوت)
 
-**Separate & balance audio between Discord and all other Windows apps in real time.**  
-**مكسر صوت لويندوز للفصل بين الديسكورد وباقي التطبيقات باختصارات عالمية وجزيرة ديناميكية.**
+**Ultra-lightweight Rust audio mixer & volume balancer with real Liquid Glass optics (Direct3D 11 + HLSL).**  
+**مكسر صوت ديسكورد لويندوز بلغة Rust وتصميم Liquid Glass حقيقي بحجم 452 KB فقط وبدون أي اعتماديات.**
 
 [![Latest Release](https://img.shields.io/github/v/release/vvwaleed777/Mixer-discord-apps-?style=flat-square&color=34C759)](https://github.com/vvwaleed777/Mixer-discord-apps-/releases/latest)
 [![Build & Release](https://img.shields.io/github/actions/workflow/status/vvwaleed777/Mixer-discord-apps-/build.yml?branch=main&style=flat-square)](https://github.com/vvwaleed777/Mixer-discord-apps-/actions)
 [![Downloads](https://img.shields.io/github/downloads/vvwaleed777/Mixer-discord-apps-/total?style=flat-square&color=5865F2)](https://github.com/vvwaleed777/Mixer-discord-apps-/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square)](LICENSE)
 ![Platform](https://img.shields.io/badge/Platform-Windows%2010%2F11%20(x64)-0078D6?style=flat-square)
-![.NET](https://img.shields.io/badge/.NET-8.0-512BD4?style=flat-square)
+![Rust](https://img.shields.io/badge/Rust-D3D11%20%2B%20HLSL-orange?style=flat-square)
+![Size](https://img.shields.io/badge/Size-452%20KB-success?style=flat-square)
 
-### [⬇️ Download Latest Release / تحميل آخر نسخة](https://github.com/vvwaleed777/Mixer-discord-apps-/releases/latest)
+### [⬇️ Download Latest Release / تحميل آخر نسخة (v2.0.0)](https://github.com/vvwaleed777/Mixer-discord-apps-/releases/latest)
 
 </div>
 
 ---
 
-## Screenshots / صور التطبيق
+## ✨ What's New in v2.0.0 (Rust + Liquid Glass)
 
-<p align="center">
-  <img width="380" alt="Dynamic Island Overlay" src="https://github.com/user-attachments/assets/dd0cb4ac-ccc7-415f-a52d-1467da53422f" />
-  <br />
-  <img width="420" alt="Main Control Panel" src="https://github.com/user-attachments/assets/d7eaa788-b6e1-472e-aff6-83d67c0e131c" />
-</p>
-
----
-
-## Features / المزايا
-
-| Feature | الوصف |
-|---|---|
-| **Independent WASAPI Audio Groups** | يفصل صوت **Discord** عن باقي التطبيقات (**Apps**) عبر جلسات الصوت بدون لمس الصوت الرئيسي للويندوز |
-| **Headset / Communications Device Support** | يدعم `Role.Communications` بجانب `Role.Multimedia` (حتى لو سماعة المكالمات منفصلة عن صوت الألعاب) |
-| **Discord Variants & Multi-Process** | يتعرّف تلقائياً على `Discord`, `DiscordPTB`, `DiscordCanary`, `DiscordDevelopment` أو أي قائمة مفصولة بفواصل مثل `Discord, Teams` |
-| **Global Hotkeys (Works in Games)** | اختصارات كيبورد عالمية (`WH_KEYBOARD_LL`) تعمل داخل الألعاب بملء الشاشة، مع `Page Up` و`Page Down` افتراضياً |
-| **Dynamic Island Overlay** | جزيرة ديناميكية بأوضاع **أعلى / يسار / يمين**، تمرير النقرات (**Click-Through**)، دعم تعدد الشاشات وDPI، ألوان مخصّصة، وخيار **إخفاء عن البث والتصوير (OBS)** |
-| **In-App Auto Updater** | زر **«تحديث / Update»** داخل البرنامج مربوط مباشرة بـ GitHub Releases للتحميل والتحديث وإعادة التشغيل بضغطة واحدة |
-| **Arabic & English + Dark/Light Themes** | واجهة ثنائية اللغة (عربي / إنجليزي) وثيم داكن وفاتح |
-| **Quick Modes & Presets** | أوضاع سريعة: متوازن (`0`)، مكالمة (`65`)، لعب ومشاهدة (`-65`) |
-| **Safe & Lightweight** | حفظ ذري لـ `settings.json`، حماية من التشغيل المزدوج، أيقونة في شريط المهام، والحفاظ على الكتم اليدوي (`Mute`) |
+- **Rewritten in Pure Rust (`452 KB` standalone `.exe`):** Down from `74.6 MB` (.NET 8) — **169× smaller**, zero runtime dependencies, instant startup.
+- **Real GPU Liquid Glass (`Direct3D 11` + `HLSL`):** Ported from the measured iOS 26 optical model in `liquidglass-1.0.0`:
+  - Signed distance field (`sdRoundRect`) with wide-epsilon gradient (`axisFade`).
+  - Exact Snell refraction (`IOR = 1.5`, superellipse bevel `p = 2.0`) & C1 interior blend.
+  - RGB chromatic dispersion (`0.018`), 19-tap rotated disc blur, mirrored edge band echo.
+  - Two-sided bevel lighting (`(-0.35, -0.94)`), Schlick Fresnel (`F0 = 0.04`), and hover/press Gaussian glow & magnifier.
+- **Organized 3-Tab Interface (Arabic RTL & English LTR + Dark/Light Glass):**
+  1. **التوازن / Mixer:** Liquid slider, 3 quick modes (**Balanced / Call / Gaming**), live Apps & Discord level cards with `−`/`+`, and Dynamic Island controls.
+  2. **الجزيرة والاختصارات / Island & Keys:** Press-to-capture global hotkeys (`Esc` cancels, `Win` supported), step size (`2% / 5% / 10% / 20%`), island position (**Top / Left / Right**), multi-monitor picker, color swatches, and OBS capture-hide toggle.
+  3. **الإعدادات / Settings:** Discord process name(s) (supports `DiscordPTB`, `DiscordCanary`, `DiscordDevelopment`, or comma-separated lists like `Discord, Teams`), start minimized, run with Windows, reset, and **in-app GitHub updater**.
+- **Click-Through Dynamic Island Overlay:** True `WS_EX_TRANSPARENT` layered window, DPI-aware multi-monitor positioning, smooth slide animations on Top/Left/Right edges, and optional `WDA_EXCLUDEFROMCAPTURE` hiding from OBS/screen capture.
+- **Headset-Ready WASAPI Engine:** Controls both `Role.Multimedia` and `Role.Communications` endpoints and preserves manual `Mute` states.
+- **In-App Auto-Updater (WinHTTP):** Click **Update / تحديث** to check, download, and apply new GitHub Releases automatically.
 
 ---
 
 ## Quick Start / طريقة التشغيل
 
-1. Download **`WindowsAudioBalancer.exe`** from [Releases](https://github.com/vvwaleed777/Mixer-discord-apps-/releases/latest) (no installer or .NET runtime required).
-2. Double-click `WindowsAudioBalancer.exe`.
-3. Use the balance slider, quick modes, or press `Page Up` / `Page Down` (customizable inside the app).
-4. If Windows SmartScreen warns about an unsigned app, click **More info → Run anyway** (أكثر من المعلومات → تشغيل على أي حال).
-5. To check for newer versions later, click the **Update / تحديث** button in the top bar.
+1. Download **`WindowsAudioBalancer.exe`** from [Releases](https://github.com/vvwaleed777/Mixer-discord-apps-/releases/latest) (only ~452 KB, no installer needed).
+2. Open Discord, then run `WindowsAudioBalancer.exe`.
+3. Drag the slider, pick a quick mode, or press **`Page Up` / `Page Down`** anytime (even inside fullscreen games).
+4. Click **Update / تحديث** in the top bar anytime to check for future releases.
 
-Settings are stored in: `%APPDATA%\WindowsAudioBalancer\settings.json`.
-
----
-
-## How to Publish Future Updates / كيف تنشر تحديثاً جديداً مستقبلاً
-
-This repo includes automatic CI/CD builds via GitHub Actions. Whenever you finish a new update:
-
-1. Bump `<Version>`, `<AssemblyVersion>`, and `<FileVersion>` in `WindowsAudioBalancer/WindowsAudioBalancer.csproj`.
-2. Commit & push your changes to `main`.
-3. Push a version tag (example: `v1.2.0`):
-   ```bash
-   git tag v1.2.0
-   git push origin v1.2.0
-   ```
-4. GitHub Actions automatically builds, tests, and publishes `WindowsAudioBalancer.exe` + `AudioSplitter-By.waleed.zip` to Releases.
-5. Every user who clicks **Update / تحديث** inside the app will automatically see and install `v1.2.0`!
+> Note: The previous C# / WPF version is preserved under the [`v1.1.0` tag](https://github.com/vvwaleed777/Mixer-discord-apps-/releases/tag/v1.1.0).
 
 ---
 
 ## Build From Source / البناء من الكود المصدري
 
-Requirements: **Windows 10/11** and **.NET 8 SDK**.
+Requirements: **Windows 10/11** and **Rust stable** (`cargo`).
 
 ```powershell
-dotnet restore WindowsAudioBalancer.sln
-dotnet build WindowsAudioBalancer.sln -c Release
-dotnet test WindowsAudioBalancer.sln -c Release
+cargo test --locked
+cargo build --release --locked
 ```
 
-Publish a compressed single-file executable:
-
-```powershell
-dotnet publish WindowsAudioBalancer/WindowsAudioBalancer.csproj `
-  -c Release -r win-x64 --self-contained true `
-  -p:PublishSingleFile=true `
-  -p:EnableCompressionInSingleFile=true `
-  -p:IncludeNativeLibrariesForSelfExtract=true `
-  -p:DebugType=none `
-  -o publish
-```
+Output binary: `target/release/windows-audio-balancer.exe`.
 
 ---
 
-## Project Structure / هيكل المشروع
+## How to Publish Future Updates
+
+1. Bump `version` in `Cargo.toml`.
+2. Commit and push to `main`.
+3. Push a version tag (e.g., `v2.1.0`):
+   ```bash
+   git tag v2.1.0
+   git push origin v2.1.0
+   ```
+4. GitHub Actions automatically tests, builds, and publishes `WindowsAudioBalancer.exe` + `AudioSplitter-By.waleed.zip` to Releases. Users update directly from inside the app!
+
+---
+
+## Project Structure
 
 ```text
-WindowsAudioBalancer.sln
-├── .github/workflows/build.yml        # Auto build, test & release on v* tags
-├── WindowsAudioBalancer/
-│   ├── Helpers/
-│   │   ├── ColorHelper.cs             # Hex color parsing & validation
-│   │   ├── DisplayHelper.cs           # DPI-aware multi-monitor detection
-│   │   └── NativeMethods.cs           # Win32 API imports
-│   ├── Models/
-│   │   ├── AppSettings.cs             # Settings model & validation
-│   │   └── HotkeyBinding.cs           # Hotkey representation & matching
-│   ├── Services/
-│   │   ├── AudioService.cs            # WASAPI per-session audio controller
-│   │   ├── HotkeyService.cs           # Global low-level keyboard hook
-│   │   ├── SettingsService.cs         # Atomic JSON persistence & startup entry
-│   │   └── UpdateService.cs           # GitHub Releases updater
-│   ├── Themes/
-│   │   ├── DarkTheme.xaml
-│   │   └── LightTheme.xaml
-│   ├── App.xaml(.cs)
-│   ├── MainWindow.xaml(.cs)
-│   └── OverlayWindow.xaml(.cs)
-└── WindowsAudioBalancer.Tests/        # xUnit unit tests
+├── .github/workflows/build.yml   # Automated Rust test, build & release on v* tags
+├── assets/app.ico                # Application icon
+├── src/
+│   ├── main.rs                   # Win32 shell, tray icon, 3-tab Liquid Glass UI & tests
+│   ├── glass_shader.hlsl         # D3D11 HLSL Liquid Glass optical shader (SM 4.0)
+│   ├── renderer.rs               # Direct3D 11 + Direct2D + DirectWrite renderer
+│   ├── overlay.rs                # Click-through Dynamic Island overlay
+│   ├── audio.rs                  # WASAPI session controller (Multimedia + Communications)
+│   ├── hotkey.rs                 # Global WH_KEYBOARD_LL hook
+│   ├── display.rs                # DPI-aware multi-monitor detection
+│   ├── settings.rs               # Atomic JSON settings + Windows startup registration
+│   └── updater.rs                # WinHTTP GitHub Releases self-updater
+├── Cargo.toml
+└── Cargo.lock
 ```
 
 ## License

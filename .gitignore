@@ -1,17 +1,19 @@
-## .NET / Visual Studio
-bin/
-obj/
-publish/
-.vs/
-*.user
-*.suo
-*.cache
-*.pdb
-*.log
-*.tmp
+# Rust build artifacts
+/target/
+/release_dist/
+/publish/
 
-## Archives & local artifacts
+# Archives & temp files
 *.zip
 *.rar
 *.7z
-.kilo/
+*.tmp
+*.log
+*.pdb
+
+# IDE / OS
+.vs/
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini

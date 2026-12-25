@@ -16,33 +16,21 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Setup .NET 8
-        uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: '8.0.x'
+      - name: Setup Rust stable
+        uses: dtolnay/rust-toolchain@stable
 
-      - name: Restore
-        run: dotnet restore WindowsAudioBalancer.sln
+      - name: Run tests
+        run: cargo test --locked
 
-      - name: Build
-        run: dotnet build WindowsAudioBalancer.sln -c Release --no-restore
+      - name: Build release binary
+        run: cargo build --release --locked
 
-      - name: Test
-        run: dotnet test WindowsAudioBalancer.sln -c Release --no-build --verbosity normal
-
-      - name: Publish single-file executable
-        run: >
-          dotnet publish WindowsAudioBalancer/WindowsAudioBalancer.csproj
-          -c Release -r win-x64 --self-contained true
-          -p:PublishSingleFile=true
-          -p:EnableCompressionInSingleFile=true
-          -p:IncludeNativeLibrariesForSelfExtract=true
-          -p:DebugType=none
-          -o publish
-
-      - name: Create ZIP archive
+      - name: Package release assets
         shell: pwsh
-        run: Compress-Archive -Path publish/WindowsAudioBalancer.exe -DestinationPath publish/AudioSplitter-By.waleed.zip -Force
+        run: |
+          New-Item -ItemType Directory -Force -Path publish | Out-Null
+          Copy-Item target/release/windows-audio-balancer.exe publish/WindowsAudioBalancer.exe -Force
+          Compress-Archive -Path publish/WindowsAudioBalancer.exe -DestinationPath publish/AudioSplitter-By.waleed.zip -Force
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
